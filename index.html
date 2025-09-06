@@ -1,0 +1,299 @@
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaReport - Crowdsourced Water Issue Reporting</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"></link>
+    <link rel="stylesheet" href="style.css">
+  
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-container">
+            <div class="logo">
+                <i class="fas fa-tint"></i>
+                AquaReport
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#home">Home</a></li>
+                     <li><a href="#dashboard">Dashboard</a></li>
+                    <li><a href="#report">Report Issue</a></li>   
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+
+<section id="home" class="hero">
+    <h1>Crowdsourced Water Issue Reporting Platform</h1>
+    <p>Join our community in monitoring and reporting water quality issues across your region. Together we can make a difference.</p>
+    <a href="#login" class="cta-button">Get Started</a>
+   
+</section>
+
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <h2 class="section-title">Why Choose AquaReport?</h2>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-map-marker-alt"></i>
+                </div>
+                <h3>Real-time Mapping</h3>
+                <p>See reported issues on an interactive map. Get instant notifications when new problems are reported near you.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h3>Community Driven</h3>
+                <p>Our platform is powered by users like you. Report issues, verify others' reports, and help improve water quality together.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3>Data Analytics</h3>
+                <p>Track trends over time, identify problem areas, and see how interventions are making a difference in water quality.</p>
+            </div>
+        </div>
+    </section>
+
+   
+
+
+
+<!-- Map Section -->
+
+
+
+<section id="map" class="map-section">
+  <h2 class="section-title">Interactive Water Quality Map</h2>
+
+  <!-- Instruction Box -->
+  <div class="map-instructions">
+    <p>🗺️ Click anywhere on the map to add a location. The coordinates will be auto-filled in the report form below.</p>
+  </div>
+
+  <!-- Map Container -->
+  <div id="mapContainer"></div>
+</section>
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<style>
+  /* Map Styling */
+  .map-section {
+    padding: 40px 20px;
+    background: #191818;
+    text-align: center;
+  }
+
+  .map-instructions {
+    margin-bottom: 10px;
+    background: #e3f2fd;
+    color: #01579b;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 15px;
+    box-shadow: 0px 2px 6px rgba(0,0,0,0.1);
+  }
+
+  #mapContainer {
+    width: 100%;
+    height: 500px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    margin: 0 auto;
+  }
+</style>
+
+<script>
+  // Initialize the map
+  var map = L.map('mapContainer').setView([20.5937, 78.9629], 5); // India center
+
+  // Add OpenStreetMap tiles
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  var currentMarker = null;
+
+  // Add click event to place marker & auto-fill form
+  map.on('click', function(e) {
+    var lat = e.latlng.lat.toFixed(5);
+    var lng = e.latlng.lng.toFixed(5);
+
+    // Remove previous marker
+    if (currentMarker) {
+      map.removeLayer(currentMarker);
+    }
+
+    // Place new marker
+    currentMarker = L.marker([lat, lng]).addTo(map)
+      .bindPopup("Selected Location<br>Lat: " + lat + ", Lng: " + lng)
+      .openPopup();
+
+    // Auto-fill location input in the report form
+    var locationInput = document.getElementById("location");
+    if (locationInput) {
+      locationInput.value = lat + ", " + lng;
+    }
+  });
+</script>
+
+
+
+
+
+<!-- Reporting section -->
+
+<section id="report" class="report-section">
+    <div id="reportbox">
+  <h2 class="section-title">Report Water Issues</h2>
+  <div class="report-form">
+    <h3 style="text-align: center; margin-bottom: 20px;color: #1cb2ee;;">Submit a New Report</h3>
+    
+    <form id="reportForm" action="http://localhost:3000/upload" method="post" enctype="multipart/form-data">
+      
+      <div class="form-group">
+        <label for="issueType">Issue Type</label>
+        <select id="issueType" name="issueType" required>
+          <option value="">Select an issue type</option>
+          <option value="pollution">Water Pollution</option>
+          <option value="leak">Water Leak</option>
+          <option value="quality">Water Quality</option>
+          <option value="infrastructure">Infrastructure Problem</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label for="location">Location</label>
+        <input type="text" id="location" name="location" placeholder="Enter location or click on map" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="4" placeholder="Describe the issue in detail..." required></textarea>
+      </div>
+      
+      <div class="form-group">
+        <label for="photo">Upload Photo (Optional)</label>
+        <input type="file" id="photo" name="file" accept="image/*">
+      </div>
+      
+      <button type="submit" class="submit-btn">Submit Report</button>
+    </form>
+  </div>
+  </div>
+</section>
+
+
+   
+
+    <!-- Dashboard Section -->
+    <section id="dashboard" class="dashboard">
+        <h2 class="section-title">Dashboard Overview</h2>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">127</div>
+                <div class="stat-label">Total Reports</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">89</div>
+                <div class="stat-label">Resolved Issues</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">23</div>
+                <div class="stat-label">In Progress</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">15</div>
+                <div class="stat-label">Pending Review</div>
+            </div>
+        </div>
+        
+        <div class="reports-list">
+            <div class="report-item">
+                <div class="report-info">
+                    <h4>Pollution at Riverbank Park</h4>
+                    <p>Reported by John Doe • 2 hours ago</p>
+                </div>
+                <span class="report-status status-pending">Pending</span>
+            </div>
+            <div class="report-item">
+                <div class="report-info">
+                    <h4>Broken Pipe on Main Street</h4>
+                    <p>Reported by Jane Smith • Yesterday</p>
+                </div>
+                <span class="report-status status-in-progress">In Progress</span>
+            </div>
+            <div class="report-item">
+                <div class="report-info">
+                    <h4>Low Water Pressure in Downtown</h4>
+                    <p>Reported by Mike Johnson • 3 days ago</p>
+                </div>
+                <span class="report-status status-resolved">Resolved</span>
+            </div>
+            <div class="report-item">
+                <div class="report-info">
+                    <h4>Algae Bloom at Lakeview</h4>
+                    <p>Reported by Sarah Wilson • 1 week ago</p>
+                </div>
+                <span class="report-status status-in-progress">In Progress</span>
+            </div>
+        </div>
+    </section>
+
+    
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>About AquaReport</h3>
+                <p>We are a community-driven platform dedicated to improving water quality by enabling citizens to report and track water-related issues.</p>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul class="footer-links">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#report">Report Issue</a></li>
+                    <li><a href="#dashboard">Dashboard</a></li>
+                    <li><a href="#profile">Profile</a></li>
+                    <li><a href="#about">About Us</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Contact Us</h3>
+                <ul class="footer-links">
+                    <li><i class="fas fa-envelope"></i> info@aquareport.org</li>
+                    <li><i class="fas fa-phone"></i> +1 (555) 123-4567</li>
+                    <li><i class="fas fa-map-marker-alt"></i> 123 Water St, City, State 12345</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="copyright">
+            <p>&copy; 2023 AquaReport. All rights reserved.</p>
+        </div>
+    </footer>
+
+   
+</body>
+</html>
